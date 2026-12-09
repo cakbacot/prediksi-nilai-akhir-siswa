@@ -1,0 +1,118 @@
+{
+  "model_name": "Ridge Regression (alpha=1)",
+  "data_source": "synthetic_calibrated_part2_schema",
+  "num_rows": 6606,
+  "num_features": 19,
+  "numerical_features": [
+    "Hours_Studied",
+    "Attendance",
+    "Sleep_Hours",
+    "Previous_Scores",
+    "Tutoring_Sessions",
+    "Physical_Activity"
+  ],
+  "categorical_schema": {
+    "Parental_Involvement": [
+      "Low",
+      "Medium",
+      "High"
+    ],
+    "Access_to_Resources": [
+      "Low",
+      "Medium",
+      "High"
+    ],
+    "Extracurricular_Activities": [
+      "No",
+      "Yes"
+    ],
+    "Motivation_Level": [
+      "Low",
+      "Medium",
+      "High"
+    ],
+    "Internet_Access": [
+      "No",
+      "Yes"
+    ],
+    "Family_Income": [
+      "Low",
+      "Medium",
+      "High"
+    ],
+    "Teacher_Quality": [
+      "Low",
+      "Medium",
+      "High"
+    ],
+    "School_Type": [
+      "Public",
+      "Private"
+    ],
+    "Peer_Influence": [
+      "Negative",
+      "Neutral",
+      "Positive"
+    ],
+    "Learning_Disabilities": [
+      "No",
+      "Yes"
+    ],
+    "Parental_Education_Level": [
+      "High School",
+      "College",
+      "Postgraduate"
+    ],
+    "Distance_from_Home": [
+      "Near",
+      "Moderate",
+      "Far"
+    ],
+    "Gender": [
+      "Male",
+      "Female"
+    ]
+  },
+  "iqr_bounds": {
+    "Hours_Studied": {
+      "lower": -22.0,
+      "upper": 66.0
+    },
+    "Attendance": {
+      "lower": 40.0,
+      "upper": 120.0
+    },
+    "Sleep_Hours": {
+      "lower": -1.0,
+      "upper": 15.0
+    },
+    "Previous_Scores": {
+      "lower": 23.0,
+      "upper": 127.0
+    },
+    "Tutoring_Sessions": {
+      "lower": -4.0,
+      "upper": 12.0
+    },
+    "Physical_Activity": {
+      "lower": -5.0,
+      "upper": 11.0
+    }
+  },
+  "metrics_local_run": {
+    "mae_test": 1.214,
+    "rmse_test": 1.5039,
+    "r2_test": 0.9138
+  },
+  "metrics_part2_colab": {
+    "mae_test": 0.4287,
+    "rmse_test": 1.5257,
+    "r2_test": 0.824,
+    "cv_r2": 0.7161,
+    "diagnosis": "Goodfit"
+  },
+  "artifacts": {
+    "pkl": "models/ridge_model.pkl",
+    "pth": "models/ridge_model.pth"
+  }
+}

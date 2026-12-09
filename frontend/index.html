@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prediksi Nilai Akhir Siswa — Vue.js + FastAPI</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <div id="app" class="max-w-6xl mx-auto px-4 py-6">
+    <!-- Status Banner (Part 3 Under Maintenance) -->
+    <div class="mb-5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-amber-900 text-sm">
+        <span class="font-semibold">🚧 Status: Under Maintenance / In Development (Part 3)</span>
+        <span class="hidden sm:inline">—</span>
+        <span>Aplikasi & dokumentasi masih dalam tahap pengembangan menuju finalisasi Part 4.</span>
+      </div>
+      <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-amber-200 text-amber-900">v0.3.0-part3</span>
+    </div>
+
+    <!-- Header -->
+    <header class="rounded-2xl bg-[#0F294A] text-white p-6 mb-6 shadow-md flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <p class="text-xs uppercase tracking-widest text-blue-300 font-semibold">CRISP-DM • Ridge Regression (.pkl &amp; .pth)</p>
+        <h1 class="text-2xl md:text-3xl font-bold mt-1">Prediksi Nilai Akhir Siswa</h1>
+        <p class="text-sm text-slate-300 mt-1">Sistem pendukung keputusan guru wali untuk deteksi dini siswa berisiko nilai rendah.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button @click="applyPreset('high')" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-600 hover:bg-emerald-500 transition">Preset: Berprestasi</button>
+        <button @click="applyPreset('mid')" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-500 transition">Preset: Rata-rata</button>
+        <button @click="applyPreset('risk')" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-rose-600 hover:bg-rose-500 transition">Preset: Berisiko</button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Form Input (2 cols) -->
+      <form @submit.prevent="submitPrediction" class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-lg font-semibold text-[#0F294A]">Data Faktor Siswa (19 Fitur)</h2>
+          <div class="flex items-center gap-2 text-xs">
+            <label class="font-medium text-slate-600">Model Engine:</label>
+            <select v-model="form.engine" class="rounded-lg border border-slate-300 px-2.5 py-1 bg-slate-50 font-medium">
+              <option value="pkl">ridge_model.pkl (scikit-learn)</option>
+              <option value="pth">ridge_model.pth (PyTorch)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Group 1: Akademik & Kebiasaan Belajar -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-3">1. Akademik &amp; Kebiasaan Belajar</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Jam Belajar / Minggu ({{ form.Hours_Studied }})</label>
+              <input v-model.number="form.Hours_Studied" type="range" min="1" max="44" class="w-full accent-blue-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Kehadiran % ({{ form.Attendance }}%)</label>
+              <input v-model.number="form.Attendance" type="range" min="50" max="100" class="w-full accent-blue-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Skor Sebelumnya ({{ form.Previous_Scores }})</label>
+              <input v-model.number="form.Previous_Scores" type="range" min="40" max="100" class="w-full accent-blue-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Jam Tidur / Hari</label>
+              <input v-model.number="form.Sleep_Hours" type="number" min="3" max="12" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Sesi Les Tambahan</label>
+              <input v-model.number="form.Tutoring_Sessions" type="number" min="0" max="10" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Aktivitas Fisik (jam/minggu)</label>
+              <input v-model.number="form.Physical_Activity" type="number" min="0" max="10" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 2: Motivasi & Lingkungan Sekolah -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-3">2. Motivasi &amp; Lingkungan</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Tingkat Motivasi</label>
+              <select v-model="form.Motivation_Level" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Kualitas Pengajar</label>
+              <select v-model="form.Teacher_Quality" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Pengaruh Teman Sebaya</label>
+              <select v-model="form.Peer_Influence" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                <option value="Negative">Negative</option>
+                <option value="Neutral">Neutral</option>
+                <option value="Positive">Positive</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Ekstrakurikuler</label>
+              <select v-model="form.Extracurricular_Activities" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Akses Sumber Belajar</label>
+              <select v-model="form.Access_to_Resources" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Tipe Sekolah</label>
+              <select v-model="form.School_Type" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                <option value="Public">Public</option>
+                <option value="Private">Private</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 3: Latar Belakang & Akses -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-3">3. Latar Belakang &amp; Akses</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Keterlibatan Orang Tua</label>
+              <select v-model="form.Parental_Involvement" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Pendidikan Orang Tua</label>
+              <select v-model="form.Parental_Education_Level" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                <option value="High School">High School</option>
+                <option value="College">College</option>
+                <option value="Postgraduate">Postgraduate</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Pendapatan Keluarga</label>
+              <select v-model="form.Family_Income" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Akses Internet</label>
+              <select v-model="form.Internet_Access" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Jarak dari Rumah</label>
+              <select v-model="form.Distance_from_Home" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                <option value="Near">Near</option>
+                <option value="Moderate">Moderate</option>
+                <option value="Far">Far</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Kesulitan Belajar</label>
+              <select v-model="form.Learning_Disabilities" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Jenis Kelamin</label>
+              <select v-model="form.Gender" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center gap-3">
+          <button :disabled="loading" type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold text-sm shadow-sm transition">
+            {{ loading ? 'Memprediksi...' : 'Prediksi Nilai Akhir' }}
+          </button>
+          <span v-if="errorMsg" class="text-sm text-rose-600 font-medium">{{ errorMsg }}</span>
+        </div>
+      </form>
+
+      <!-- Result & Info Panel (1 col) -->
+      <aside class="space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 text-center">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Hasil Prediksi Nilai Akhir</p>
+          <div v-if="result" class="mt-4">
+            <div class="text-5xl font-extrabold" :class="scoreColorClass">
+              {{ result.predicted_score }}
+            </div>
+            <div class="mt-3 inline-block px-3 py-1 rounded-full text-xs font-bold" :class="badgeClass">
+              {{ result.category }}
+            </div>
+            <p class="mt-4 text-sm text-slate-600 text-left bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+              {{ result.recommendation }}
+            </p>
+            <div class="mt-4 text-xs text-slate-400 flex justify-between border-t border-slate-100 pt-3">
+              <span>Model: {{ result.model_name }}</span>
+              <span>Engine: .{{ result.engine_used }}</span>
+            </div>
+          </div>
+          <div v-else class="mt-6 py-8 text-slate-400 text-sm">
+            Klik <strong>Prediksi Nilai Akhir</strong> untuk melihat hasil estimasi skor siswa.
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 text-xs text-slate-600 space-y-2">
+          <h3 class="font-bold text-[#0F294A] text-sm">Evaluasi Model Part 2 (Colab)</h3>
+          <div class="flex justify-between"><span>Algoritma Terbaik</span><span class="font-semibold">Ridge (alpha=1)</span></div>
+          <div class="flex justify-between"><span>MAE Test</span><span class="font-semibold">0.4287</span></div>
+          <div class="flex justify-between"><span>RMSE Test</span><span class="font-semibold">1.5257</span></div>
+          <div class="flex justify-between"><span>R² Test</span><span class="font-semibold">0.8240</span></div>
+          <div class="flex justify-between"><span>Diagnosis</span><span class="font-semibold text-emerald-600">Goodfit</span></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const { createApp, ref, computed } = Vue;
+
+    createApp({
+      setup() {
+        const form = ref({
+          Hours_Studied: 20,
+          Attendance: 85,
+          Parental_Involvement: "Medium",
+          Access_to_Resources: "Medium",
+          Extracurricular_Activities: "Yes",
+          Sleep_Hours: 7,
+          Previous_Scores: 78,
+          Motivation_Level: "Medium",
+          Internet_Access: "Yes",
+          Tutoring_Sessions: 1,
+          Family_Income: "Medium",
+          Teacher_Quality: "Medium",
+          School_Type: "Public",
+          Peer_Influence: "Positive",
+          Physical_Activity: 3,
+          Learning_Disabilities: "No",
+          Parental_Education_Level: "College",
+          Distance_from_Home: "Near",
+          Gender: "Male",
+          engine: "pkl",
+        });
+
+        const result = ref(null);
+        const loading = ref(false);
+        const errorMsg = ref("");
+
+        const presets = {
+          high: {
+            Hours_Studied: 32, Attendance: 96, Parental_Involvement: "High",
+            Access_to_Resources: "High", Extracurricular_Activities: "Yes",
+            Sleep_Hours: 8, Previous_Scores: 92, Motivation_Level: "High",
+            Internet_Access: "Yes", Tutoring_Sessions: 3, Family_Income: "High",
+            Teacher_Quality: "High", School_Type: "Private", Peer_Influence: "Positive",
+            Physical_Activity: 4, Learning_Disabilities: "No",
+            Parental_Education_Level: "Postgraduate", Distance_from_Home: "Near", Gender: "Female",
+          },
+          mid: {
+            Hours_Studied: 20, Attendance: 85, Parental_Involvement: "Medium",
+            Access_to_Resources: "Medium", Extracurricular_Activities: "Yes",
+            Sleep_Hours: 7, Previous_Scores: 75, Motivation_Level: "Medium",
+            Internet_Access: "Yes", Tutoring_Sessions: 1, Family_Income: "Medium",
+            Teacher_Quality: "Medium", School_Type: "Public", Peer_Influence: "Neutral",
+            Physical_Activity: 3, Learning_Disabilities: "No",
+            Parental_Education_Level: "College", Distance_from_Home: "Moderate", Gender: "Male",
+          },
+          risk: {
+            Hours_Studied: 7, Attendance: 62, Parental_Involvement: "Low",
+            Access_to_Resources: "Low", Extracurricular_Activities: "No",
+            Sleep_Hours: 5, Previous_Scores: 54, Motivation_Level: "Low",
+            Internet_Access: "No", Tutoring_Sessions: 0, Family_Income: "Low",
+            Teacher_Quality: "Low", School_Type: "Public", Peer_Influence: "Negative",
+            Physical_Activity: 1, Learning_Disabilities: "Yes",
+            Parental_Education_Level: "High School", Distance_from_Home: "Far", Gender: "Male",
+          },
+        };
+
+        const applyPreset = (key) => {
+          Object.assign(form.value, presets[key]);
+          submitPrediction();
+        };
+
+        const submitPrediction = async () => {
+          loading.value = true;
+          errorMsg.value = "";
+          try {
+            const res = await fetch("/api/predict", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(form.value),
+            });
+            if (!res.ok) {
+              const err = await res.json().catch(() => ({}));
+              throw new Error(err.detail ? JSON.stringify(err.detail) : "Gagal memanggil API prediksi");
+            }
+            result.value = await res.json();
+          } catch (e) {
+            errorMsg.value = e.message || "Terjadi kesalahan koneksi.";
+          } finally {
+            loading.value = false;
+          }
+        };
+
+        const scoreColorClass = computed(() => {
+          if (!result.value) return "text-slate-700";
+          if (result.value.predicted_score >= 75) return "text-emerald-600";
+          if (result.value.predicted_score >= 65) return "text-amber-600";
+          return "text-rose-600";
+        });
+
+        const badgeClass = computed(() => {
+          if (!result.value) return "";
+          if (result.value.category === "Baik") return "bg-emerald-100 text-emerald-800";
+          if (result.value.category === "Perlu Bimbingan") return "bg-amber-100 text-amber-800";
+          return "bg-rose-100 text-rose-800";
+        });
+
+        return { form, result, loading, errorMsg, applyPreset, submitPrediction, scoreColorClass, badgeClass };
+      },
+    }).mount("#app");
+  </script>
+</body>
+</html>

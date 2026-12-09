@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Testing & caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Note: models/*.pkl and models/*.pth are intentionally tracked
+# per assignment requirement ("model sudah masuk kedalam source code").
+
+# Local assignment/friend staging files (excluded from portfolio repo)
+repo_tugas_teman/
+*.docx
+*.pdf
