@@ -23,5 +23,6 @@ Thumbs.db
 
 # Local assignment/friend staging files (excluded from portfolio repo)
 repo_tugas_teman/
+*.zip
 *.docx
 *.pdf
