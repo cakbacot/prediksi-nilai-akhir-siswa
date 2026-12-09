@@ -1,8 +1,8 @@
 # Product Requirements Document (PRD)
 ## Prediksi Nilai Akhir Siswa
 
-> **Status Dokumen:** Draft / Under Maintenance (Part 3 — Menunggu Finalisasi Part 4)  
-> **Versi:** 0.3.0
+> **Status Dokumen:** Finalized (v1.0.0)  
+> **Versi:** 1.0.0
 
 ---
 

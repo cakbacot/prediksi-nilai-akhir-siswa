@@ -1,8 +1,8 @@
 # Entity Relationship Diagram (ERD) & Data Dictionary
 ## Prediksi Nilai Akhir Siswa
 
-> **Status Dokumen:** Draft / Under Maintenance (Part 3 — Menunggu Finalisasi Part 4)  
-> *Catatan: Pada Part 3, sistem berjalan secara stateless (inferensi real-time tanpa database persisten). ERD di bawah mendokumentasikan skema entitas dataset utama serta rancangan tabel log prediksi yang direncanakan untuk finalisasi di Part 4.*
+> **Status Dokumen:** Finalized (v1.0.0)  
+> *Catatan: Aplikasi inferensi saat ini berjalan secara stateless (real-time API). ERD di bawah mendokumentasikan skema entitas dataset utama serta rancangan tabel log prediksi untuk perluasan sistem berbasis database.*
 
 ---
 

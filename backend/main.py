@@ -21,9 +21,9 @@ app = FastAPI(
     title="Prediksi Nilai Akhir Siswa API",
     description=(
         "REST API untuk memprediksi nilai akhir siswa (Exam_Score) menggunakan model "
-        "Ridge Regression (.pkl & .pth). Status: Under Maintenance (Part 3)."
+        "Ridge Regression (.pkl & .pth)."
     ),
-    version="0.3.0-part3",
+    version="1.0.0",
 )
 
 app.add_middleware(
@@ -46,7 +46,7 @@ def health_check() -> dict[str, str]:
     predictor = get_predictor()
     return {
         "status": "ok",
-        "phase": "Part 3 (Under Maintenance)",
+        "phase": "Production Ready (v1.0.0)",
         "model": predictor.metadata.get("model_name", "Ridge Regression"),
     }
 

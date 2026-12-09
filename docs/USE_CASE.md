@@ -1,7 +1,7 @@
 # Use Case Specification
 ## Prediksi Nilai Akhir Siswa
 
-> **Status Dokumen:** Draft / Under Maintenance (Part 3 — Menunggu Finalisasi Part 4)
+> **Status Dokumen:** Finalized (v1.0.0)
 
 ---
 

@@ -1,22 +1,21 @@
-# Prediksi Nilai Akhir Siswa (Student Performance Prediction)
+# Prediksi Nilai Akhir Siswa (Student Performance Prediction System)
 
-> **🚧 Status: Under Maintenance / In Development (Part 3)**
+> **✅ Status: Finalized (`v1.0.0` — Production Ready)**
 >
-> Proyek ini saat ini berada pada **Tahap Pengembangan (Part 3)** dan **belum final** (menunggu tahap finalisasi di **Part 4**). Dokumentasi sistem (PRD, SRS, Use Case, ERD, API Spec) serta implementasi aplikasi terus disempurnakan sebagai bagian dari portofolio **System Analyst, Software Implementor, dan Quality Assurance**.
+> Proyek aplikasi web end-to-end untuk memprediksi nilai akhir siswa berbasis Machine Learning, dirancang dan didokumentasikan secara menyeluruh sebagai portofolio **System Analyst**, **Software Implementor**, dan **Quality Assurance (QA)**.
 
 ---
 
 ## Ringkasan Proyek
 
-Aplikasi berbasis web untuk memprediksi nilai akhir siswa (`Exam_Score`, rentang 0–100) menggunakan pendekatan **CRISP-DM** dan algoritma **Ridge Regression (`alpha=1`)** yang dilatih pada dataset *Student Performance Factors* (6.607 baris, 19 fitur input).
-
-Tujuan utama sistem ini adalah membantu **guru wali / pihak akademik** mendeteksi dini siswa yang berisiko memperoleh nilai rendah agar bimbingan dapat diberikan tepat waktu.
+Aplikasi ini membantu **guru wali / pembimbing akademik** mendeteksi dini siswa yang berisiko memperoleh nilai akhir rendah (`Exam_Score`, rentang 0–100) berdasarkan **19 faktor siswa** dari dataset *Student Performance Factors* (6.607 baris) menggunakan metodologi **CRISP-DM** dan algoritma **Ridge Regression (`alpha=1`)**.
 
 ### Tech Stack
 - **Machine Learning:** Python, `scikit-learn` (`ridge_model.pkl`), `PyTorch` (`ridge_model.pth`), `pandas`, `numpy`
 - **Backend REST API:** FastAPI, Pydantic, Uvicorn
 - **Frontend Web UI:** Vue.js 3 + Tailwind CSS
-- **Testing (QA):** `pytest`, `httpx` (`FastAPI TestClient`)
+- **Deployment (Software Implementor):** Docker (`Dockerfile`), Uvicorn ASGI
+- **Quality Assurance (QA):** `pytest`, `FastAPI TestClient` (`httpx`), Boundary & Parity Testing
 
 ---
 
@@ -25,66 +24,64 @@ Tujuan utama sistem ini adalah membantu **guru wali / pihak akademik** mendeteks
 ```text
 ├── backend/
 │   ├── __init__.py
-│   ├── main.py              # FastAPI app & static frontend serving
-│   ├── predictor.py         # Inference engine (.pkl & .pth) + IQR capping
-│   └── schemas.py           # Pydantic request/response validation
+│   ├── main.py                  # FastAPI app & static frontend serving
+│   ├── predictor.py             # Dual-engine inference (.pkl & .pth) + IQR capping
+│   └── schemas.py               # Pydantic request/response validation
 ├── frontend/
-│   └── index.html           # Vue.js 3 Single Page Application
+│   └── index.html               # Vue.js 3 Single Page Application
 ├── models/
-│   ├── ridge_model.pkl      # Scikit-learn Ridge Regression pipeline
-│   ├── ridge_model.pth      # PyTorch linear model + preprocessing metadata
-│   └── model_metadata.json  # Skema fitur, IQR bounds, dan metrik evaluasi
+│   ├── ridge_model.pkl          # Scikit-learn Ridge Regression pipeline
+│   ├── ridge_model.pth          # PyTorch linear model + preprocessing metadata
+│   └── model_metadata.json      # Skema 19 fitur, IQR bounds, dan metrik evaluasi
 ├── notebooks/
-│   └── export_model_part3.py # Skrip training & ekspor model .pkl/.pth
+│   └── export_model_part3.py    # Skrip training & ekspor model .pkl/.pth
 ├── docs/
-│   ├── PRD.md               # Product Requirements Document
-│   ├── SRS.md               # System Requirements Specification
-│   ├── USE_CASE.md          # Use Case Diagram & Spesifikasi
-│   ├── ERD.md               # Entity Relationship Diagram & Data Dictionary
-│   └── API_SPEC.md          # Kontrak REST API
+│   ├── PRD.md                   # [System Analyst] Product Requirements Document
+│   ├── SRS.md                   # [System Analyst] System Requirements Specification
+│   ├── USE_CASE.md              # [System Analyst] Use Case Diagram & Specifications
+│   ├── ERD.md                   # [System Analyst] Entity Relationship Diagram & Data Dictionary
+│   ├── API_SPEC.md              # [System Analyst] REST API Contract
+│   ├── DEPLOYMENT_GUIDE.md      # [Software Implementor] Setup, Docker & User Manual
+│   └── QA_TEST_PLAN.md          # [Quality Assurance] Test Plan & Test Cases (TC-01 s/d TC-07)
 ├── tests/
-│   └── test_api.py          # Automated API & model parity tests
+│   └── test_api.py              # Automated QA test suite (7 test cases)
+├── Dockerfile
 ├── requirements.txt
 └── README.md
 ```
 
 ---
 
-## Cara Menjalankan Secara Lokal
+## Cara Menjalankan (Lokal & Docker)
 
-1. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-2. **Jalankan server FastAPI + Vue.js UI:**
-   ```bash
-   uvicorn backend.main:app --reload --port 8000
-   ```
-3. **Buka aplikasi di browser:**
-   - Web UI: `http://127.0.0.1:8000/`
-   - Swagger API Docs: `http://127.0.0.1:8000/docs`
-4. **Jalankan automated tests:**
-   ```bash
-   pytest -v
-   ```
+### Opsi 1: Lokal (Python)
+```bash
+pip install -r requirements.txt
+uvicorn backend.main:app --host 0.0.0.0 --port 8000
+```
+Buka `http://127.0.0.1:8000/` (Web UI) atau `http://127.0.0.1:8000/docs` (Swagger API).
 
----
+### Opsi 2: Docker
+```bash
+docker build -t student-score-predictor:1.0.0 .
+docker run -d -p 8000:8000 student-score-predictor:1.0.0
+```
 
-## Dokumentasi Analisis & Desain Sistem (`docs/`)
-
-| Dokumen | Deskripsi | Link |
-| :--- | :--- | :--- |
-| **PRD** | Product Requirements Document (latar belakang, tujuan, ruang lingkup, metrik) | [docs/PRD.md](docs/PRD.md) |
-| **SRS** | System Requirements Specification (kebutuhan fungsional & non-fungsional) | [docs/SRS.md](docs/SRS.md) |
-| **Use Case** | Diagram Use Case & spesifikasi skenario interaksi pengguna | [docs/USE_CASE.md](docs/USE_CASE.md) |
-| **ERD** | Entity Relationship Diagram & kamus data sistem | [docs/ERD.md](docs/ERD.md) |
-| **API Spec** | Dokumentasi endpoint REST API (`POST /api/predict`, `GET /api/health`, `GET /api/metadata`) | [docs/API_SPEC.md](docs/API_SPEC.md) |
+### Menjalankan Automated QA Tests
+```bash
+python -m pytest -v
+```
 
 ---
 
-## Roadmap
+## Portofolio Dokumentasi (`docs/`)
 
-- [x] **Part 1:** Perumusan ide ML (CRISP-DM), kebutuhan bisnis, dan desain arsitektur
-- [x] **Part 2:** Preprocessing, tuning (Linear, Ridge, Lasso, Random Forest), dan evaluasi model terbaik (`Ridge`)
-- [x] **Part 3 (Current — Under Maintenance):** Ekspor model `.pkl` & `.pth`, implementasi FastAPI + Vue.js UI, serta penyusunan dokumentasi awal (PRD, SRS, Use Case, ERD, API)
-- [ ] **Part 4 (Upcoming):** Finalisasi sistem, pengujian QA menyeluruh (Test Plan & UAT), dan deployment produksi
+| Peran | Dokumen | Deskripsi | Link |
+| :--- | :--- | :--- | :--- |
+| **System Analyst** | **PRD** | Latar belakang bisnis, tujuan produk, scope, dan metrik sukses | [docs/PRD.md](docs/PRD.md) |
+| **System Analyst** | **SRS** | Kebutuhan fungsional (`FR-01`–`FR-07`) & non-fungsional (`NFR-01`–`NFR-05`) | [docs/SRS.md](docs/SRS.md) |
+| **System Analyst** | **Use Case** | Diagram Use Case (Mermaid) & alur interaksi aktor | [docs/USE_CASE.md](docs/USE_CASE.md) |
+| **System Analyst** | **ERD** | Entity Relationship Diagram & kamus data 19 fitur | [docs/ERD.md](docs/ERD.md) |
+| **System Analyst** | **API Spec** | Kontrak endpoint `GET /api/health`, `GET /api/metadata`, `POST /api/predict` | [docs/API_SPEC.md](docs/API_SPEC.md) |
+| **Software Implementor** | **Deployment Guide** | Panduan instalasi, konfigurasi Docker, & User Manual guru wali | [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) |
+| **Quality Assurance** | **QA Test Plan** | Rencana uji & 7 Test Case (Positive, Negative, Boundary, Parity) | [docs/QA_TEST_PLAN.md](docs/QA_TEST_PLAN.md) |

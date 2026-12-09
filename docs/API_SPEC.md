@@ -1,7 +1,7 @@
 # REST API Specification
 ## Prediksi Nilai Akhir Siswa
 
-> **Status Dokumen:** Draft / Under Maintenance (Part 3 — Menunggu Finalisasi Part 4)  
+> **Status Dokumen:** Finalized (v1.0.0)  
 > **Base URL (Lokal):** `http://127.0.0.1:8000`  
 > **Interactive Docs (Swagger):** `http://127.0.0.1:8000/docs`
 
@@ -14,7 +14,7 @@ Memeriksa status layanan API dan model yang aktif.
 ```json
 {
   "status": "ok",
-  "phase": "Part 3 (Under Maintenance)",
+  "phase": "Production Ready (v1.0.0)",
   "model": "Ridge Regression (alpha=1)"
 }
 ```
